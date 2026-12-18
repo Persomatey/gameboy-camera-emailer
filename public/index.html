@@ -84,6 +84,10 @@
     button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
     button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    button[hidden] { display: none; }
+    #serial-status { min-height: 1.5em; margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+    #serial-status.error { color: var(--error); }
+    #serial-status.success { color: var(--success); }
     #status { min-height: 1.5em; margin: 8px 0 0; color: var(--muted); }
     #status.error { color: var(--error); }
     #status .warn { color: var(--warn); }
@@ -147,6 +151,7 @@
         <div class="controls">
           <button id="decode" class="primary" type="button">Decode</button>
           <button id="clear" type="button">Clear</button>
+          <button id="connect" type="button" hidden>Connect Arduino</button>
           <!-- <div class="field">
             <label for="palette">Palette</label>
             <select id="palette">
@@ -167,6 +172,7 @@
           </div> -->
         </div>
 
+        <p id="serial-status" role="status"></p>
         <p id="status" role="status"></p>
       </div>
 

@@ -15,6 +15,36 @@ npm start
 
 Then open http://localhost:3000. Set `PORT` to use a different port.
 
+## Capturing from an Arduino
+
+The page reads the Arduino's USB serial output directly, so **no Arduino
+libraries or drivers are needed on the computer running this app** (the browser
+does the serial reading). Use Chrome, Edge or Opera; Firefox and Safari don't
+support Web Serial.
+
+1. Plug in the Arduino and open http://localhost:3000.
+2. Click **Connect Arduino** and pick the board's port. This is needed once
+   per browser; afterwards the page reconnects automatically whenever the
+   board is plugged in while the page is open.
+3. Print from the Game Boy. The output streams into the "Emulator output"
+   field and is decoded about 0.8 s after the data stops.
+
+The port opens at 115200 baud, the default of the emulator sketch. Only one
+program can hold the port at a time, so close the Arduino IDE's Serial Monitor
+first.
+
+### One-time Arduino setup (flashing the board)
+
+The board itself still needs the emulator sketch uploaded once, which is the
+only step that needs the Arduino IDE:
+
+1. Install the [Arduino IDE](https://www.arduino.cc/en/software).
+2. Download
+   [arduino-gameboy-printer-emulator](https://github.com/mofosyne/arduino-gameboy-printer-emulator)
+   and open `GameBoyPrinterEmulator/GameBoyPrinterEmulator.ino`
+   (use its "raw packet" capture output, not the tile mode).
+3. Select your board and port, then Upload.
+
 ## Email setup
 
 To actually send email, copy `.env.example` to `.env` and fill in your SMTP

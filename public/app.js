@@ -1,4 +1,5 @@
 import { decode } from './decoder.js';
+import { BAUD_RATE, createSerialConnection, serialSupported } from './serial.js';
 
 // Grayscale RGB for shades 0 (white) .. 3 (black)
 const COLORS = [
@@ -108,6 +109,45 @@ document.getElementById('clear').addEventListener('click', () => {
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runDecode();
 });
+
+// Arduino over USB: stream its serial output into the textarea and decode it
+// shortly after the data stops arriving.
+const connectButton = document.getElementById('connect');
+const serialStatus = document.getElementById('serial-status');
+let decodeTimer;
+
+function setSerialStatus(message, kind = '') {
+  serialStatus.className = kind;
+  serialStatus.textContent = message;
+}
+
+if (!serialSupported) {
+  setSerialStatus('Live Arduino capture needs Chrome or Edge. You can still paste output by hand.');
+} else {
+  let connected = false;
+  let received = 0;
+  const connection = createSerialConnection({
+    onText(chunk) {
+      received += chunk.length;
+      setSerialStatus(`Arduino connected (${BAUD_RATE} baud). Received ${received} characters.`, 'success');
+      input.value += chunk;
+      input.scrollTop = input.scrollHeight;
+      clearTimeout(decodeTimer);
+      decodeTimer = setTimeout(runDecode, 800);
+    },
+    onState(state, detail) {
+      connected = state === 'connected';
+      connectButton.textContent = connected ? 'Disconnect Arduino' : 'Connect Arduino';
+      if (state === 'connected') setSerialStatus(`Arduino connected (${BAUD_RATE} baud). Print from the Game Boy and the output will appear here.`, 'success');
+      else if (state === 'error') setSerialStatus(detail || 'Serial error.', 'error');
+      else setSerialStatus('Arduino disconnected. Plug it in to resume.');
+    },
+  });
+  connectButton.hidden = false;
+  connectButton.addEventListener('click', () => (connected ? connection.disconnect() : connection.requestAndOpen()));
+  connection.autoConnect();
+  setSerialStatus('Plug in the Arduino, then click "Connect Arduino" (needed once).');
+}
 
 const emailForm = document.getElementById('email-form');
 const emailInput = document.getElementById('email');
